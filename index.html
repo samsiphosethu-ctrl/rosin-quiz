@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Find Your Rosin Match</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #ffffff;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+:root {
+  --green:       #1B3A2F;
+  --green-mid:   #2d6a40;
+  --green-light: #e8f0ec;
+  --white:       #ffffff;
+  --off-white:   #f7f8f6;
+  --text:        #1a1a1a;
+  --text-muted:  #6b7280;
+  --radius:      14px;
+  --shadow:      0 4px 24px rgba(27,58,47,0.10);
+  /* result accents */
+  --flower-bg:   #f0f7f2;
+  --flower-dot:  #2d6a40;
+  --hash-bg:     #f0f4fb;
+  --hash-dot:    #4a6fa5;
+  --live-bg:     #fdf0f8;
+  --live-dot:    #9c5c8a;
+}
+
+.quiz-wrap {
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+/* ── header ── */
+.quiz-header {
+  text-align: center;
+  margin-bottom: 28px;
+}
+.quiz-eyebrow {
+  display: inline-block;
+  background: var(--green-light);
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.quiz-title {
+  font-size: clamp(22px, 5vw, 30px);
+  font-weight: 800;
+  color: var(--green);
+  margin: 0 0 8px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.quiz-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/* ── progress ── */
+.progress-bar-wrap {
+  background: var(--green-light);
+  border-radius: 999px;
+  height: 5px;
+  margin-bottom: 28px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%;
+  background: var(--green);
+  border-radius: 999px;
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+.progress-label {
+  text-align: right;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+/* ── question card ── */
+.question-card {
+  background: var(--off-white);
+  border-radius: var(--radius);
+  padding: 28px 24px 24px;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.35s cubic-bezier(0.4,0,0.2,1);
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.question-number {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green-mid);
+  margin-bottom: 10px;
+}
+.question-text {
+  font-size: clamp(17px, 3.5vw, 21px);
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 22px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+/* ── answer options ── */
+.options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.option-btn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--white);
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 14px 16px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s, background 0.18s, transform 0.15s, box-shadow 0.18s;
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.option-btn:hover {
+  border-color: var(--green);
+  background: var(--green-light);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(27,58,47,0.12);
+}
+.option-btn:active {
+  transform: translateY(0);
+}
+.option-btn.selected {
+  border-color: var(--green);
+  background: var(--green);
+}
+.option-btn.selected .option-icon { background: rgba(255,255,255,0.2); }
+.option-btn.selected .option-label { color: var(--white); }
+.option-btn.selected .option-desc  { color: rgba(255,255,255,0.75); }
+.option-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--green-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+  transition: background 0.18s;
+}
+.option-text { flex: 1; }
+.option-label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0 0 2px;
+  transition: color 0.18s;
+}
+.option-desc {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 0;
+  line-height: 1.4;
+  transition: color 0.18s;
+}
+
+/* ── result card ── */
+.result-card {
+  border-radius: var(--radius);
+  padding: 32px 24px 28px;
+  box-shadow: var(--shadow);
+  animation: slideUp 0.4s cubic-bezier(0.4,0,0.2,1);
+  display: none;
+}
+.result-card.visible { display: block; }
+
+.result-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 999px;
+  padding: 6px 14px 6px 8px;
+  margin-bottom: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.result-badge-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.result-heading {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 6px;
+}
+.result-type {
+  font-size: clamp(28px, 6vw, 38px);
+  font-weight: 800;
+  color: var(--green);
+  margin: 0 0 14px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+.result-description {
+  font-size: 14px;
+  color: var(--text);
+  line-height: 1.65;
+  margin: 0 0 22px;
+}
+
+.result-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.stat-box {
+  background: rgba(255,255,255,0.7);
+  border-radius: 10px;
+  padding: 12px 10px;
+  text-align: center;
+}
+.stat-value {
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--green);
+  display: block;
+  margin-bottom: 3px;
+  letter-spacing: -0.02em;
+}
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: block;
+}
+
+.result-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.btn-primary {
+  flex: 1;
+  min-width: 140px;
+  background: var(--green);
+  color: var(--white);
+  border: none;
+  border-radius: 10px;
+  padding: 13px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s, transform 0.15s;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-primary:hover { background: #142e24; transform: translateY(-1px); }
+.btn-primary:active { transform: translateY(0); }
+.btn-ghost {
+  flex: 1;
+  min-width: 120px;
+  background: transparent;
+  color: var(--text-muted);
+  border: 2px solid #e0e5e3;
+  border-radius: 10px;
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.18s, color 0.18s;
+  letter-spacing: 0.01em;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-ghost:hover { border-color: var(--green); color: var(--green); }
+
+/* ── decorative dots ── */
+.dot-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 20px;
+}
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green-light);
+  transition: background 0.25s;
+}
+.dot.active { background: var(--green); }
+
+@media (max-width: 400px) {
+  .quiz-wrap { padding: 16px 12px 24px; }
+  .question-card { padding: 22px 18px 20px; }
+  .result-card { padding: 24px 18px 22px; }
+  .result-stats { grid-template-columns: repeat(3,1fr); gap: 8px; }
+}
+</style>
+</head>
+<body>
+
+<div class="quiz-wrap" id="quizWrap">
+
+  <div class="quiz-header">
+    <span class="quiz-eyebrow">Quick Quiz</span>
+    <h2 class="quiz-title">Find Your Rosin Match</h2>
+    <p class="quiz-subtitle">3 questions. Find out which rosin type fits your sessions.</p>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill" style="width: 0%"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Question 1 of 3</div>
+
+  <!-- Questions -->
+  <div id="questionContainer"></div>
+
+  <!-- Dot navigation -->
+  <div class="dot-row" id="dotRow">
+    <div class="dot active" id="dot0"></div>
+    <div class="dot" id="dot1"></div>
+    <div class="dot" id="dot2"></div>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="resultCard"></div>
+
+</div>
+
+<script>
+(function () {
+
+  var questions = [
+    {
+      text: "What matters most when you pick a concentrate?",
+      options: [
+        { icon: "💰", label: "Value", desc: "Getting the most out of my budget", points: { flower: 3, hash: 1, live: 0 } },
+        { icon: "⚡", label: "Potency", desc: "I want the strongest experience", points: { flower: 1, hash: 3, live: 1 } },
+        { icon: "🌿", label: "Flavor", desc: "Terpene complexity is everything", points: { flower: 0, hash: 1, live: 3 } }
+      ]
+    },
+    {
+      text: "How would you describe your ideal session?",
+      options: [
+        { icon: "📅", label: "Special occasion", desc: "Worth savoring, not for every day", points: { flower: 0, hash: 1, live: 3 } },
+        { icon: "🔄", label: "Regular ritual", desc: "A few times a week, part of my routine", points: { flower: 1, hash: 3, live: 1 } },
+        { icon: "🏃", label: "Everyday staple", desc: "Daily use, needs to make sense budget-wise", points: { flower: 3, hash: 1, live: 0 } }
+      ]
+    },
+    {
+      text: "How do you feel about paying for quality?",
+      options: [
+        { icon: "🎯", label: "Keep it affordable", desc: "Value matters. I want quality without a steep premium.", points: { flower: 3, hash: 1, live: 0 } },
+        { icon: "⚖️", label: "Middle ground", desc: "Happy to pay more for noticeably better quality", points: { flower: 0, hash: 3, live: 1 } },
+        { icon: "✨", label: "Premium all the way", desc: "Happy to pay more for something genuinely exceptional", points: { flower: 0, hash: 0, live: 3 } }
+      ]
+    }
+  ];
+
+  var results = {
+    flower: {
+      type: "Flower Rosin",
+      badge: { text: "Accessible Tier", bg: "var(--flower-bg)", dot: "var(--flower-dot)", color: "#2d6a40" },
+      description: "You're practical, experienced, and you know what you want. Flower rosin gives you solventless quality at a more accessible price point. It's the everyday-ready option in the rosin world, offering genuine terpene preservation without the top-tier premium.",
+      stats: [ { value: "Varies", label: "Potency" }, { value: "Typically Lower", label: "Yield" }, { value: "$", label: "Price Tier" } ],
+      cta: "Shop Concentrates",
+      href: "https://mood.com/shop/product-category/concentrates"
+    },
+    hash: {
+      type: "Hash Rosin",
+      badge: { text: "Mid-Premium", bg: "var(--hash-bg)", dot: "var(--hash-dot)", color: "#4a6fa5" },
+      description: "You want quality without committing to the highest price point. Hash rosin is a solid middle ground. Starting from concentrated trichome heads generally means higher potency, cleaner flavor, and less plant material carry-over. Look for '90u' on the label as your quality signal.",
+      stats: [ { value: "Higher", label: "Relative Potency" }, { value: "~15%", label: "Yield" }, { value: "$$", label: "Price Tier" } ],
+      cta: "Shop Concentrates",
+      href: "https://mood.com/shop/product-category/concentrates"
+    },
+    live: {
+      type: "Live Rosin",
+      badge: { text: "Premium Tier", bg: "var(--live-bg)", dot: "var(--live-dot)", color: "#9c5c8a" },
+      description: "You're a flavor-first consumer. Live rosin starts with fresh-frozen cannabis. Never dried, never cured. This process is designed to preserve volatile terpenes that can be lost in traditional processing. Many consumers find it among the most terpene-forward options available. For sessions you want to savor.",
+      stats: [ { value: "Among Highest", label: "Relative Potency" }, { value: "~15%", label: "Yield" }, { value: "$$$", label: "Price Tier" } ],
+      cta: "Shop Concentrates",
+      href: "https://mood.com/shop/product-category/concentrates"
+    }
+  };
+
+  var currentQ   = 0;
+  var scores     = { flower: 0, hash: 0, live: 0 };
+  var answered   = [null, null, null];
+
+  function renderQuestion(index) {
+    var q = questions[index];
+    var container = document.getElementById("questionContainer");
+
+    var html = '<div class="question-card">';
+    html += '<div class="question-number">Question ' + (index + 1) + ' of 3</div>';
+    html += '<p class="question-text">' + q.text + '</p>';
+    html += '<div class="options-grid">';
+
+    q.options.forEach(function (opt, i) {
+      var sel = answered[index] === i ? ' selected' : '';
+      html += '<button class="option-btn' + sel + '" data-q="' + index + '" data-o="' + i + '">';
+      html += '<div class="option-icon">' + opt.icon + '</div>';
+      html += '<div class="option-text">';
+      html += '<p class="option-label">' + opt.label + '</p>';
+      html += '<p class="option-desc">' + opt.desc + '</p>';
+      html += '</div>';
+      html += '</button>';
+    });
+
+    html += '</div></div>';
+    container.innerHTML = html;
+
+    // bind clicks
+    container.querySelectorAll(".option-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var q = parseInt(this.dataset.q);
+        var o = parseInt(this.dataset.o);
+        selectAnswer(q, o);
+      });
+    });
+  }
+
+  function selectAnswer(qIdx, oIdx) {
+    var opt = questions[qIdx].options[oIdx];
+
+    // remove old score if re-answering
+    if (answered[qIdx] !== null) {
+      var old = questions[qIdx].options[answered[qIdx]].points;
+      scores.flower -= old.flower;
+      scores.hash   -= old.hash;
+      scores.live   -= old.live;
+    }
+
+    answered[qIdx] = oIdx;
+    scores.flower += opt.points.flower;
+    scores.hash   += opt.points.hash;
+    scores.live   += opt.points.live;
+
+    // visual selected state immediately
+    document.querySelectorAll(".option-btn[data-q='" + qIdx + "']").forEach(function (b) {
+      b.classList.remove("selected");
+    });
+    var clicked = document.querySelector(".option-btn[data-q='" + qIdx + "'][data-o='" + oIdx + "']");
+    if (clicked) clicked.classList.add("selected");
+
+    // advance after short delay
+    setTimeout(function () {
+      if (qIdx < questions.length - 1) {
+        currentQ = qIdx + 1;
+        updateProgress(currentQ);
+        renderQuestion(currentQ);
+        updateDots(currentQ);
+      } else {
+        showResult();
+      }
+    }, 380);
+  }
+
+  function updateProgress(idx) {
+    var pct = Math.round(((idx + 1) / questions.length) * 100);
+    document.getElementById("progressFill").style.width = pct + "%";
+    document.getElementById("progressLabel").textContent = "Question " + (idx + 1) + " of " + questions.length;
+  }
+
+  function updateDots(idx) {
+    for (var i = 0; i < 3; i++) {
+      var d = document.getElementById("dot" + i);
+      if (d) d.className = "dot" + (i === idx ? " active" : "");
+    }
+  }
+
+  function showResult() {
+    // determine winner
+    var winner = "flower";
+    if (scores.hash > scores[winner]) winner = "hash";
+    if (scores.live > scores[winner]) winner = "live";
+
+    var r = results[winner];
+    document.getElementById("questionContainer").innerHTML = "";
+    document.getElementById("progressLabel").style.display = "none";
+    document.getElementById("progressFill").style.width = "100%";
+
+    var dotRow = document.getElementById("dotRow");
+    if (dotRow) dotRow.style.display = "none";
+
+    var card = document.getElementById("resultCard");
+    card.style.background = r.badge.bg;
+
+    var statsHtml = r.stats.map(function (s) {
+      return '<div class="stat-box"><span class="stat-value">' + s.value + '</span><span class="stat-label">' + s.label + '</span></div>';
+    }).join("");
+
+    card.innerHTML =
+      '<div class="result-badge" style="background:' + r.badge.bg + ';color:' + r.badge.color + '">' +
+        '<span class="result-badge-dot" style="background:' + r.badge.dot + '"></span>' +
+        r.badge.text +
+      '</div>' +
+      '<p class="result-heading">Your match</p>' +
+      '<h3 class="result-type">' + r.type + '</h3>' +
+      '<p class="result-description">' + r.description + '</p>' +
+      '<div class="result-stats">' + statsHtml + '</div>' +
+      '<div class="result-actions">' +
+        '<button class="btn-primary" id="shopBtn">' + r.cta + '</button>' +
+        '<button class="btn-ghost" id="retakeBtn">Retake quiz</button>' +
+      '</div>';
+
+    card.classList.add("visible");
+
+    document.getElementById("shopBtn").addEventListener("click", function () {
+      window.open(r.href, "_blank", "noopener");
+    });
+    document.getElementById("retakeBtn").addEventListener("click", function () {
+      resetQuiz();
+    });
+  }
+
+  function resetQuiz() {
+    scores  = { flower: 0, hash: 0, live: 0 };
+    answered = [null, null, null];
+    currentQ = 0;
+
+    var card = document.getElementById("resultCard");
+    card.classList.remove("visible");
+    card.innerHTML = "";
+
+    document.getElementById("progressLabel").style.display = "";
+    var dotRow = document.getElementById("dotRow");
+    if (dotRow) dotRow.style.display = "";
+
+    updateProgress(0);
+    updateDots(0);
+    renderQuestion(0);
+  }
+
+  // init
+  updateProgress(0);
+  renderQuestion(0);
+
+}());
+</script>
+
+</body>
+</html>
